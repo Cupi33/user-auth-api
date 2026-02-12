@@ -16,6 +16,10 @@ services:
       DB_USER: root
       DB_PASSWORD: password
       DB_NAME: node_project
+      JWT_ACCESS_SECRET: 63cb8dc2eee29d870a3567f6231bce829f28df71e858ae41b3bf6352b62316e2ab1bfa6bfbb8d17c7568fea5ec7d9d66f89d09a244fa89ff6cfc5854c3639c78
+      JWT_REFRESH_SECRET: ac0da1c63c8fcb2b7a1dd1f0f56cc64f831a6c68dcbcf9c3bc6507ae820f6f97d19022d44049ce8fb28d36d6bbace2014cbaffe6949de9547fb06cc61057a692
+      JWT_ACCESS_EXPIRES_IN: 2m
+      JWT_REFRESH_EXPIRES_IN: 7d
     command: npm start
 
   mysql:
