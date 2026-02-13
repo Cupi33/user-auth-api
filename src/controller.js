@@ -2,6 +2,7 @@ import { json } from 'express'
 import pool from './db/index.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import { generateAccessToken, generateRefreshToken, saveRefreshToken, deleteRefreshToken, verifyRefreshToken } from './utils/tokenUtils.js'
 
 export const getTest = async (req , res) => {
 
@@ -108,21 +109,18 @@ export const loginUser = async (req, res) => {
         }
 
 
-        //If all validation pass , generate JWT access token
-        const accessToken = jwt.sign(
-            {
-                id : user.id,
-                username : user.username
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn : process.env.JWT_EXPIRES_IN  || '1m'
-            }
-        )
+        //If all validation pass , create access token and refresh token
+        const accessToken = generateAccessToken(user)
+        const refreshToken = generateRefreshToken(user)
+
+        //Save refresh token in databse
+        await saveRefreshToken(user.id, refreshToken)
+            
 
         res.status(200).json({
             message : "User logged in successfully",
             accessToken : accessToken,
+            refreshToken : refreshToken,
             user : {
                 id : user.id,
                 username : user.username
@@ -139,9 +137,91 @@ export const loginUser = async (req, res) => {
     }
 }
 
+export const refreshAccessToken = async (req, res) => {
+
+    try{
+        const {refreshToken} = req.body
+
+        //Validation refresh token is present
+        if(!refreshToken)
+        {
+            return res.status(401).json({message: "Refresh token is required"})
+        }
+
+        //Check if refresh token is exists in database
+        if(!await verifyRefreshToken(refreshToken))
+        {
+            return res.status(401).json({message: "Invalid refresh token"})
+        }
+
+        //Verify refresh token
+        const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET)
+
+        //Generate new access token
+        const accessToken = generateAccessToken(decoded)
+
+        //Success new access token generated
+        res.status(200).json({
+            message : "Access token refreshed successfully",
+            accessToken : accessToken
+        })
+        
+    }
+    catch(error){
+
+        console.error('Error during access token refresh:', error)
+
+        switch(error.name)
+        {
+            case 'TokenExpiredError' :
+                return res.status(401).json({message: "Refresh token has expired"})
+            
+            case 'JsonWebTokenError' :
+                return res.status(403).json({message: "Invalid refresh token"})
+            
+            case 'NotBeforeError' :
+                return res.status(401).json({message: "Refresh token not active"})
+            
+            default :
+                return res.status(500).json({message: `Internal Server Error: ${error.message}`})
+        }
+    }
+}
+
+export const logoutUser = async (req, res) => {
+
+    try{
+
+        const {refreshToken} = req.body
+
+        //Validation if refresh token is present
+        if(!refreshToken)
+        {
+            return res.status(400).json({message: "Refresh token is required"})
+        }
+
+        await deleteRefreshToken(refreshToken)
+
+        //Success response
+        res.status(200).json({
+            message : "User logged out successfully"
+        })
+
+    }
+    catch(error)
+    {
+        console.error('Error during user logout:', error)
+        res.status(500).json({
+            message : "Internal Server Error"
+        })
+    }
+}
+
 export default {
     getTest,
     justTest,
     registerUser,
-    loginUser
+    loginUser,
+    refreshAccessToken,
+    logoutUser
 }

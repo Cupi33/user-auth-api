@@ -95,3 +95,11 @@ export const verifyRefreshToken = async (refreshToken) => {
         throw error
     }
 }
+
+export default {
+    generateAccessToken,
+    generateRefreshToken,
+    saveRefreshToken,
+    deleteRefreshToken,
+    verifyRefreshToken
+}
