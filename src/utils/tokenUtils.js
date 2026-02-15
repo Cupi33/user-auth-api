@@ -7,7 +7,8 @@ export const generateAccessToken = (user) => {
     return jwt.sign(
         {
             id : user.id,
-            username : user.username
+            username : user.username,
+            role : user.role
         },
         process.env.JWT_ACCESS_SECRET,
         { 
@@ -24,7 +25,8 @@ export const generateRefreshToken = (user) => {
     return jwt.sign(
         {
             id : user.id,
-            username : user.username
+            username : user.username,
+            role : user.role
         },
         process.env.JWT_REFRESH_SECRET,
         {

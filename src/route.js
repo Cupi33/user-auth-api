@@ -1,5 +1,6 @@
 import express from 'express'
 import { verifyAccessToken } from './middleware/auth.js'
+import { requireAdminRole }  from './middleware/roleCheck.js'
 import controller from './controller.js'
 
 const router = express.Router()
@@ -10,5 +11,6 @@ router.post('/register', controller.registerUser)
 router.post('/login', controller.loginUser)
 router.post('/logout', controller.logoutUser)
 router.post('/refresh-token', controller.refreshAccessToken)
+router.get('/admin-test', verifyAccessToken, requireAdminRole, controller.adminTest)
 
 export default router

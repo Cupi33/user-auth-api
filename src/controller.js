@@ -123,7 +123,8 @@ export const loginUser = async (req, res) => {
             refreshToken : refreshToken,
             user : {
                 id : user.id,
-                username : user.username
+                username : user.username,
+                role : user.role
             }
         })
 
@@ -217,11 +218,31 @@ export const logoutUser = async (req, res) => {
     }
 }
 
+export const adminTest = async (req, res) => {
+
+    try{
+
+        const [results] = await pool.query('SELECT username, role, created_at FROM user')
+        res.status(200).json({
+            message : "Admin access granted. Here is the list of all users.",
+            data : results
+        })
+    }
+    catch(error)
+    {
+        console.error('Error in admin test:', error)
+        res.status(500).json({
+            message : "Internal Server Error"
+        })
+    }
+}
+
 export default {
     getTest,
     justTest,
     registerUser,
     loginUser,
     refreshAccessToken,
-    logoutUser
+    logoutUser, 
+    adminTest
 }
