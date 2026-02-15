@@ -1,10 +1,11 @@
 import express from 'express'
+import { verifyAccessToken } from './middleware/auth.js'
 import controller from './controller.js'
 
 const router = express.Router()
 
-router.get('/test', controller.getTest)
-router.get('/just-test', controller.justTest)
+router.get('/test', verifyAccessToken, controller.getTest)
+router.get('/just-test', verifyAccessToken, controller.justTest)
 router.post('/register', controller.registerUser)
 router.post('/login', controller.loginUser)
 router.post('/logout', controller.logoutUser)
