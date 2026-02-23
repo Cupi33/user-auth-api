@@ -1,5 +1,6 @@
 import { Sequelize } from 'sequelize';
 import testModel from './test.js'
+import userModel from './user.js'
 
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'node_project',
@@ -20,11 +21,13 @@ const sequelize = new Sequelize(
 
 //Initialize Model
 const test = testModel.init(sequelize, Sequelize)
+const user = userModel(sequelize)
 
 
 
 //Export 
 export default{
     sequelize,
-    test
+    test,
+    user
 } 

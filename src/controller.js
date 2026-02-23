@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { generateAccessToken, generateRefreshToken, saveRefreshToken, deleteRefreshToken, verifyRefreshToken } from './utils/tokenUtils.js'
 
-const {test} = db
+const {test, user} = db
 
 
 export const getTest = async (req , res) => {
@@ -40,10 +40,10 @@ export const registerUser = async (req,res) => {
         const hashedPassword = await bcrypt.hash(password, 10)
 
         //Insert into database credentials
-        const [result] = await pool.query(
-            'INSERT INTO user (username, password) VALUES (?,?)',
-            [username, hashedPassword],
-        )
+        const result = await user.create({
+            username : username,
+            password : hashedPassword
+        })
 
         res.status(201).json({ 
             message: `User with username ${username} registered successfully`,
