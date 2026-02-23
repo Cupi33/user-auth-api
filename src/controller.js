@@ -1,13 +1,17 @@
 import { json } from 'express'
 import pool from './db/index.js'
+import db from './models/index.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { generateAccessToken, generateRefreshToken, saveRefreshToken, deleteRefreshToken, verifyRefreshToken } from './utils/tokenUtils.js'
 
+const {test} = db
+
+
 export const getTest = async (req , res) => {
 
     try{
-        const [rows] = await pool.query('SELECT * FROM TEST')
+        const rows = await test.findAll()
         res.status(200).json({
             message : "Data fetched successfully",
             data : rows
