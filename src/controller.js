@@ -93,10 +93,7 @@ export const loginUser = async (req, res) => {
         }
 
         //2nd validation : Check if user exists
-        const [userExists] = await pool.query(
-            'SELECT * FROM user WHERE username = ?',
-            [username]
-        )
+        const userExists = await user.findAll()
 
         if(userExists.length === 0)
         {
