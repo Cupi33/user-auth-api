@@ -1,8 +1,7 @@
-import _sequelize from 'sequelize';
-const { Model, Sequelize } = _sequelize;
+import { Model, DataTypes } from "sequelize";
 
 export default class test extends Model {
-  static init(sequelize, DataTypes) {
+  static init(sequelize) {
   return super.init({
     id: {
       autoIncrement: true,

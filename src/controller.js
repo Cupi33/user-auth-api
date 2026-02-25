@@ -93,7 +93,11 @@ export const loginUser = async (req, res) => {
         }
 
         //2nd validation : Check if user exists
-        const userExists = await user.findAll()
+        const userExists = await user.findOne({
+            where : {
+                username : username
+            }
+        })
 
         if(userExists.length === 0)
         {
@@ -101,8 +105,7 @@ export const loginUser = async (req, res) => {
         }
         
         //3rd validation : Check if password matches
-        const user = userExists[0]
-        const isPasswordMatch = await bcrypt.compare(password, user.password)
+        const isPasswordMatch = await bcrypt.compare(password, userExists.password)
 
         if(!isPasswordMatch)
         {
@@ -115,7 +118,7 @@ export const loginUser = async (req, res) => {
         const refreshToken = generateRefreshToken(user)
 
         //Save refresh token in databse
-        await saveRefreshToken(user.id, refreshToken)
+        await saveRefreshToken(userExists.id, refreshToken)
             
 
         res.status(200).json({

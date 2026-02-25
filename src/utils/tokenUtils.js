@@ -1,5 +1,8 @@
 import jwt from 'jsonwebtoken'
 import pool from '../db/index.js'
+import db from '../models/index.js'
+
+const {user, token} = db
 
 // Function generates a JWT token for a user
 export const generateAccessToken = (user) => {
@@ -42,10 +45,11 @@ export const saveRefreshToken = async (userId, refreshToken) =>
     const expiredAt = new Date( Date.now() + 604800000 ) // 7 day from now
 
     try{
-        await pool.query(
-        'INSERT INTO refreshToken (user_id, token, expiry_date) VALUES (?, ?, ?)',
-        [userId, refreshToken, expiredAt]
-    )
+        await token.create({
+            user_id : userId,
+            refresh_token : refreshToken,
+            expires_at : expiredAt
+        })
     }
     catch(error)
     {
@@ -59,11 +63,11 @@ export const saveRefreshToken = async (userId, refreshToken) =>
 export const deleteRefreshToken = async (refreshToken) => {
 
     try{
-
-        await pool.query(
-        'DELETE FROM refreshToken WHERE token = ?',
-        [refreshToken]
-    )
+        await token.destroy({
+            where:{
+                refresh_token : refreshToken
+            }
+        })
     }
     catch(error)
     {
@@ -77,10 +81,15 @@ export const deleteRefreshToken = async (refreshToken) => {
 export const verifyRefreshToken = async (refreshToken) => {
 
     try{
-        const [rows] = await pool.query(
-        'SELECT * FROM refreshToken WHERE token = ? AND expiry_date > CURRENT_TIMESTAMP',
-        [refreshToken]
-        )
+
+        const rows = await token.findOne({
+            where : {
+                refresh_token : refreshToken,
+                expires_at : {
+                    [Op.gt] : new Date
+                }
+            }
+        })
 
         if (rows.length === 0)
         {

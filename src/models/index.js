@@ -1,6 +1,7 @@
 import { Sequelize } from 'sequelize';
 import testModel from './test.js'
 import userModel from './user.js'
+import refreshToken from './refreshToken.js'
 
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'node_project',
@@ -21,13 +22,22 @@ const sequelize = new Sequelize(
 
 //Initialize Model
 const test = testModel.init(sequelize, Sequelize)
-const user = userModel(sequelize)
+const user = userModel.init(sequelize)
+const token = refreshToken.init(sequelize)
 
+//Define Relationship
 
+//User-RefreshToken
+user.hasMany(token,{
+  foreignKey : 'user_id'
+})
+
+token.belongsTo(user)
 
 //Export 
 export default{
     sequelize,
     test,
-    user
+    user,
+    token
 } 
