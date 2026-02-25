@@ -131,11 +131,9 @@ export const loginUser = async (req, res) => {
             }
         })
 
-        if(userExists.length === 0)
-        {
-            return res.status(404).json({message: "User does not exist"})
-        }
-        
+        if(!userExists)
+            return res.status(404).json({message : "No user found"})
+
         //3rd validation : Check if password matches
         const isPasswordMatch = await bcrypt.compare(password, userExists.password)
 
@@ -146,8 +144,8 @@ export const loginUser = async (req, res) => {
 
 
         //If all validation pass , create access token and refresh token
-        const accessToken = generateAccessToken(user)
-        const refreshToken = generateRefreshToken(user)
+        const accessToken = generateAccessToken(userExists)
+        const refreshToken = generateRefreshToken(userExists)
 
         //Save refresh token in databse
         await saveRefreshToken(userExists.id, refreshToken)
@@ -158,9 +156,9 @@ export const loginUser = async (req, res) => {
             accessToken : accessToken,
             refreshToken : refreshToken,
             user : {
-                id : user.id,
-                username : user.username,
-                role : user.role
+                id : userExists.id,
+                username : userExists.username,
+                role : userExists.role
             }
         })
 
@@ -258,7 +256,7 @@ export const adminTest = async (req, res) => {
 
     try{
 
-        const [results] = await pool.query('SELECT username, role, created_at FROM user')
+        const results = await user.findAll()
         res.status(200).json({
             message : "Admin access granted. Here is the list of all users.",
             data : results

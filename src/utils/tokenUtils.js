@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 import pool from '../db/index.js'
 import db from '../models/index.js'
+import {Op} from 'sequelize'
 
 const {user, token} = db
 

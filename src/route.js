@@ -5,7 +5,7 @@ import controller from './controller.js'
 
 const router = express.Router()
 
-router.get('/test', controller.getTest)
+router.get('/test', verifyAccessToken, controller.getTest)
 router.get('/just-test', verifyAccessToken, controller.justTest)
 router.post('/register', controller.registerUser)
 router.post('/login', controller.loginUser)
