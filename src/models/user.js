@@ -12,7 +12,10 @@ export default class user extends Model {
     username: {
       type: DataTypes.STRING(50),
       allowNull: false,
-      unique: "username"
+      unique: "username",
+      validate : {
+        len : [4,10]
+      }
     },
     password: {
       type: DataTypes.STRING(255),

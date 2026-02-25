@@ -32,7 +32,6 @@ export const justTest = (req, res) => {  // Add req, res parameters
     })
 }
 
-
 export const registerUser = async (req,res) => {
 
     try{
@@ -51,31 +50,64 @@ export const registerUser = async (req,res) => {
     }
     catch(error){
         var message, errorCode
+        const failMessage = 'Unable to register user.'
 
-        const failMessage = "Failed to register user: "
-
-        switch(error.errno)
+        //For database error
+        if(error.original)
         {
-            case 1062:
-                message = "Username already exists"
-                errorCode = 409
-                break
-                        
-            case 1406:
-                message = "Username is too long"
-                errorCode = 400
-                break
+             switch(error.original.errno)
+                {
+                    case 1062:
+                        message = "Username already exists in db"
+                        errorCode = 409
+                        break
+                                
+                    case 1406:
+                        message = "Username is too long"
+                        errorCode = 400
+                        break
 
-            case 1048:
-                message = "Username and password are required"
-                errorCode = 400
-                break
+                    case 1048:
+                        message = "Username and password are required"
+                        errorCode = 400
+                        break
 
-            default:
-                message = "Internal Server Error"
-                errorCode = 500
-                break
+                    default:
+                        message = "Internal Server Error"
+                        errorCode = 500
+                        break
+                }
         }
+        
+        else if(error.errors)
+        {
+            const errorMessages = error.errors.map(err => {
+
+                let columnName = err.path 
+                
+                switch(err.validatorKey)
+                {
+                    case 'len' :
+                        return `${columnName} length must be ${err.validatorArgs[0]} - ${err.validatorArgs[1]}`
+
+                    case 'is_null' :
+                    case 'notNull Violation' :
+                        return `${columnName} cannot be empty`
+                    
+                    default :
+                        return 'Validation issue'
+                }
+            })
+
+            message = errorMessages.join(',')
+            errorCode = 400
+            
+        }
+        else{
+            message = 'Internal Server Error',
+            errorCode = 500
+        }
+
         return res.status(errorCode).json({message: failMessage + message})
     }
 }
