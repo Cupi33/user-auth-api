@@ -12,5 +12,7 @@ router.post('/login', controller.loginUser)
 router.post('/logout', controller.logoutUser)
 router.post('/refresh-token', controller.refreshAccessToken)
 router.get('/admin-test', verifyAccessToken, requireAdminRole, controller.adminTest)
+router.get('/profile', verifyAccessToken, controller.viewPersonal)
+router.post('/register-profile', verifyAccessToken, controller.registerProfile)
 
 export default router

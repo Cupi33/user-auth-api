@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { generateAccessToken, generateRefreshToken, saveRefreshToken, deleteRefreshToken, verifyRefreshToken } from './utils/tokenUtils.js'
 
-const {test, user} = db
+const {test, user, token, profile} = db
 
 
 export const getTest = async (req , res) => {
@@ -271,6 +271,149 @@ export const adminTest = async (req, res) => {
     }
 }
 
+export const viewPersonal = async (req, res) => {
+    
+    try{
+
+        //Get ID from token verification
+        const userID = req.user.id
+
+        //Run query get user's profile
+        const result = await profile.findOne(
+            {
+                attributes : ['full_name', 'dob' , 'gender', 'occupation', 'summary'],
+                where : {
+                    user_id : userID
+                }
+            }
+            )
+
+        //Return 404 if not found
+        if(!result)
+            return res.status(404).json({messages : `User's profile does not exists`})
+
+
+        return res.status(200).json({
+            messages : 'Query is successful',
+            data : {
+                full_name : result.full_name,
+                dob : new Date(result.dob).toLocaleDateString('en-GB'),
+                gender : result.gender === 'M' ? 'Male' : result.gender === 'F' ? 'Female' : 'Unknown',
+                occupation : result.occupation ?? 'Currently Unemployed',
+                summary : result.summary ?? 'No summary for user'
+            }
+        })
+
+    }
+    catch(error)
+    {
+        console.error('Cannot run query : ', error)
+        return res.status(500).json({messages : 'Internal Server Error'})
+    }
+    
+}
+
+export const registerProfile = async (req, res) => {
+
+    try{
+
+        //Get user id
+        const userID = req.user.id
+
+        //Retrieve data from POST body
+        const {full_name, dob, gender, occupation, summary} = req.body
+
+        //Convert dob from dd-mm-yyyy to yyyy-mm-dd
+        const [day, month, year] = dob.split('-')
+        const formattedDob = `${year}-${month}-${day}`
+
+        //Store data
+        const create = await profile.create({
+            user_id : userID,
+            full_name : full_name,
+            dob : formattedDob,
+            gender : gender,
+            occupation : occupation,
+            summary : summary
+        })
+
+        //Success message
+        return res.status(201).json({message : 'User is successfully stored'})
+
+    }
+    catch(error)
+    {
+        let errorCode, message
+
+        if(error.original)
+        {
+            switch(error.original.errno)
+                {
+                    case 1062:
+                        message = "User have profile already."
+                        errorCode = 409
+                        break
+                                
+                    case 1406:
+                        message = "Data is too long"
+                        errorCode = 400
+                        break
+
+                    case 1048:
+                        message = "Fill the required data"
+                        errorCode = 400
+                        break
+
+                    default:
+                        message = "Internal Server Error"
+                        errorCode = 500
+                        break
+                }
+        }
+        else if(error.errors)
+        {
+            const errorManagement = error.errors.map(err => {
+
+                const columnName = err.path
+
+                console.log(err.validatorKey)
+                
+                switch(err.validatorKey)
+                {
+                    case 'len' :
+                        return `${columnName} need to be in range of ${err.validatorArgs[0]} - ${err.validatorArgs[1]}`
+
+                    case 'is_null' :
+                    case 'notNull Violation' :
+                        return `${columnName} cannot be empty`
+
+                    case 'isIn' :
+                        return `${columnName} need to be only ${err.validatorArgs[0]}`
+
+                    case 'isDate' :
+                        return `${columnName} need be in date format`
+
+                    case 'isBefore' :
+                        return `${columnName} need to be before ${err.validatorArgs}`
+
+                }
+            })
+
+            errorCode = 400
+            message = errorManagement
+        }
+        else
+        {
+            errorCode = 500
+            message = 'Internal Server'
+        }
+
+        console.error('Error registering user profile', error)
+        return res.status(errorCode).json({message : message})
+
+    }
+}
+
 export default {
     getTest,
     justTest,
@@ -278,5 +421,7 @@ export default {
     loginUser,
     refreshAccessToken,
     logoutUser, 
-    adminTest
+    adminTest,
+    viewPersonal,
+    registerProfile
 }
