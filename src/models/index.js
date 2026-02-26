@@ -2,6 +2,7 @@ import { Sequelize } from 'sequelize';
 import testModel from './test.js'
 import userModel from './user.js'
 import refreshToken from './refreshToken.js'
+import profileModel from './profile.js'
 
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'node_project',
@@ -24,6 +25,7 @@ const sequelize = new Sequelize(
 const test = testModel.init(sequelize, Sequelize)
 const user = userModel.init(sequelize)
 const token = refreshToken.init(sequelize)
+const profile = profileModel.init(sequelize)
 
 //Define Relationship
 
@@ -34,10 +36,15 @@ user.hasMany(token,{
 
 token.belongsTo(user)
 
+//User-Profile
+user.hasOne(profile)
+profile.belongsTo(user)
+
 //Export 
 export default{
     sequelize,
     test,
     user,
-    token
+    token,
+    profile
 } 
