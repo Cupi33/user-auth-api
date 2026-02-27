@@ -320,25 +320,63 @@ export const registerProfile = async (req, res) => {
         //Get user id
         const userID = req.user.id
 
-        //Retrieve data from POST body
-        const {full_name, dob, gender, occupation, summary} = req.body
+        //Retrieve data from request body.
+        const mode = req.body.mode ?? null
+        const full_name = req.body.full_name ?? null
+        const dob = req.body.dob ?? null
+        const gender = req.body.gender ?? null
+        const occupation = req.body.occupation ?? null
+        const summary = req.body.summary ?? null
 
-        //Convert dob from dd-mm-yyyy to yyyy-mm-dd
-        const [day, month, year] = dob.split('-')
-        const formattedDob = `${year}-${month}-${day}`
+        let formattedDob
 
-        //Store data
-        const create = await profile.create({
-            user_id : userID,
-            full_name : full_name,
-            dob : formattedDob,
-            gender : gender,
-            occupation : occupation,
-            summary : summary
-        })
+        if(dob)
+        {
+            //Convert dob from dd-mm-yyyy to yyyy-mm-dd
+            const [day, month, year] = dob.split('-')
+            formattedDob = `${year}-${month}-${day}`
+        }
 
-        //Success message
-        return res.status(201).json({message : 'User is successfully stored'})
+        if(mode === 'create')
+        {
+            //Perform Insert Transaction
+            await profile.create({
+                user_id : userID,
+                full_name : full_name,
+                dob : formattedDob,
+                gender : gender,
+                occupation : occupation,
+                summary : summary
+            })
+
+            //Success message
+             return res.status(201).json({message : 'Profile is successfully created'})
+
+        }
+        else if(mode === 'edit')
+        {
+            //Perform Update transaction
+            await profile.update({
+                full_name : full_name,
+                dob : formattedDob,
+                gender : gender,
+                occupation : occupation,
+                summary : summary
+            },
+            {
+                where : {
+                    user_id : userID
+                }
+            }
+            )
+            
+            //Success message
+             return res.status(200).json({message : 'Profile is successfully updated'})
+
+        }
+        else{
+            return res.status(400).json({message : 'Internal Error. Mode invalid'})
+        }
 
     }
     catch(error)
