@@ -256,7 +256,20 @@ export const adminTest = async (req, res) => {
 
     try{
 
-        const results = await user.findAll()
+        //  Parse the information for pagination
+        const page = parseInt(req.query.page) || 1
+        const limit = Math.min(parseInt(req.query.limit) || 3, 5)
+        const offset = (page - 1) * limit
+
+        const results = await user.findAll({
+            limit : limit,
+            offset : offset
+        })
+        
+        if(!results)
+            return res.status(404).json({message : 'Data not found'})
+
+        
         res.status(200).json({
             message : "Admin access granted. Here is the list of all users.",
             data : results
