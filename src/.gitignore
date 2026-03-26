@@ -1,0 +1,10 @@
+.env
+
+#log file
+.log
+
+#IDE File
+.vscode
+
+#Docker Volumes
+docker-volumes
